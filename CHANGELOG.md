@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-11-30)
+
+### Changed
+
+- The project moved to `github.com/kleinpimmel/balter-evo2-ha`; the call card's documentation link points there.
+
 ## 1.3.0 (2026-11-30)
 
 ### Added

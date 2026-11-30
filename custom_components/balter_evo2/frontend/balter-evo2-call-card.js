@@ -2364,7 +2364,7 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined")
       name: "Balter EVO 2 call card",
       description: "Door station call screen: still, live video, two-way audio, door opener.",
       preview: false,
-      documentationURL: "https://github.com/kleinpimmel/qualvision-ha",
+      documentationURL: "https://github.com/kleinpimmel/balter-evo2-ha",
     });
   }
 }
