@@ -3,7 +3,9 @@
 The card starts a call with ``balter_evo2/call/start`` (a subscription: state and
 audio events arrive on it), keeps it alive with ``balter_evo2/call/heartbeat``
 every second while its call screen is visible, talks with ``call/talk`` and
-``call/audio``, prolongs it with ``call/extend`` and ends it with ``call/end``.
+``call/audio`` (another connection may send ``call/audio`` too, with the
+``talk_key`` that ``call/start`` returns: a wall panel's microphone helper),
+prolongs it with ``call/extend`` and ends it with ``call/end``.
 Unsubscribing, or the connection closing, ends the call too. Video is not on the
 websocket: the card shows the camera's MJPEG feed. See :mod:`call`.
 """
@@ -92,7 +94,9 @@ async def ws_call_start(
         manager.end(call_id, REASON_HANGUP, notify=False)
 
     connection.subscriptions[msg_id] = unsubscribe
-    connection.send_result(msg_id, {"call_id": call_id})
+    connection.send_result(
+        msg_id, {"call_id": call_id, "talk_key": manager.talk_key(call_id, connection)}
+    )
     await manager.async_join(call_id)
 
 
@@ -146,6 +150,7 @@ async def ws_call_talk(
         vol.Required("type"): "balter_evo2/call/audio",
         vol.Required("call_id"): str,
         vol.Required("data"): vol.All(str, vol.Length(max=MAX_AUDIO_B64)),
+        vol.Optional("talk_key"): str,
     }
 )
 @callback
@@ -163,7 +168,7 @@ def ws_call_audio(
         )
         return
     try:
-        _manager(hass).audio(msg["call_id"], connection, data)
+        _manager(hass).audio(msg["call_id"], connection, data, msg.get("talk_key"))
     except CallError as err:
         _error(connection, msg["id"], err)
         return

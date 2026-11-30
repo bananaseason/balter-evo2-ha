@@ -105,6 +105,11 @@ tells Home Assistant once a second that it is still there. Close it, switch apps
 phone, and the call ends within about three seconds even if the phone keeps the video
 connection open. A call lasts three minutes and can be extended twice.
 
+**Wall panels without a microphone in the browser** (iOS 9 and older) can still talk: the
+`balter_evo2/call/start` result carries a `talk_key`, and a helper on the device that records
+the microphone itself may send `balter_evo2/call/audio` (G.711 A-law, 8 kHz, base64) with
+`call_id` and `talk_key` while the panel's call talks.
+
 **The microphone needs https.** Browsers give a page the microphone only over a secure
 connection. Open Home Assistant over https; in the Home Assistant phone app set *Settings →
 Companion App → (your server) → Internal URL* to your https address (or clear it). Over plain

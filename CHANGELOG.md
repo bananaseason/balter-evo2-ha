@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 (2026-11-30)
+
+### Added
+
+- **A call's microphone can come from another connection.** `balter_evo2/call/start` now also
+  returns a `talk_key`; `balter_evo2/call/audio` with that key is accepted from any connection
+  while the call lasts. For wall panels whose browser has no microphone (an old iPad): the page
+  owns the call (picture, sound, the Talk button) and a helper that records on the device
+  itself feeds the audio. The key feeds audio only; it cannot steer or end the call.
+
 ## 1.2.0 (2026-11-24)
 
 ### Added
