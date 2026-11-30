@@ -17,9 +17,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # No brand images are shipped (not in home-assistant/brands and no
-          # local brand/ folder), so skip the brands check until they are added.
-          ignore: brands
 
   hassfest:
     name: Hassfest

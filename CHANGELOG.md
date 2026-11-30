@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 (2026-11-30)
+
+### Added
+
+- Brand icon (`brand/icon.png`, `icon@2x.png`): Home Assistant and HACS show it for the integration.
+
 ## 1.3.1 (2026-11-30)
 
 ### Changed
