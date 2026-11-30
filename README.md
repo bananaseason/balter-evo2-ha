@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/kleinpimmel/balter-evo2-ha/main/custom_components/balter_evo2/brand/icon@2x.png" alt="Balter EVO 2" width="128"></p>
+
 # Balter EVO 2 Door Station for Home Assistant
 
 [![Validate](https://github.com/kleinpimmel/balter-evo2-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/kleinpimmel/balter-evo2-ha/actions/workflows/validate.yml)

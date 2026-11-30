@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.3 (2026-11-30)
+
+### Added
+
+- A quiet author credit (github.com/kleinpimmel) under the call screen's controls and in the card editor; the README
+  shows the integration's icon.
+
 ## 1.3.2 (2026-11-30)
 
 ### Added

@@ -1259,6 +1259,8 @@ ha-icon{--mdc-icon-size:24px;display:inline-flex;flex:none}
   padding:8px 12px;border-radius:10px;font-size:13px;font-weight:500;pointer-events:none;z-index:2}
 .coach::after{content:"";position:absolute;top:50%;right:100%;margin-top:-6px;border:6px solid transparent;border-right-color:var(--bev-text)}
 .hint{display:none;text-align:center;font-size:13px;line-height:16px;color:var(--bev-text-2)}
+.credit{align-self:center;margin-top:-10px;font-size:11px;line-height:14px;color:var(--bev-text-2);opacity:.55;text-decoration:none}
+.credit:hover,.credit:focus-visible{opacity:.9;text-decoration:underline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .panel[data-phase=incoming] .only-call,.panel[data-phase=ended] .only-live,.panel[data-phase=incoming] .only-live{display:none!important}
 .panel:not([data-phase=incoming]) .only-incoming{display:none!important}
@@ -1303,6 +1305,8 @@ ha-icon{--mdc-icon-size:24px;display:inline-flex;flex:none}
 @keyframes halo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bev-success) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 @keyframes wiggle{0%,40%,100%{transform:rotate(0)}10%{transform:rotate(12deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}}
 `;
+
+const AUTHOR_URL = "https://github.com/kleinpimmel";
 
 const SCREEN_HTML = `
 <div class="panel" part="panel" data-phase="connecting">
@@ -1368,6 +1372,7 @@ const SCREEN_HTML = `
       <button type="button" class="pill primary" data-act="again"></button>
     </div>
     <div class="hint only-live"></div>
+    <a class="credit" href="${AUTHOR_URL}" target="_blank" rel="noopener">github.com/kleinpimmel</a>
   </div>
   <div class="sr" aria-live="polite" role="status"></div>
 </div>
@@ -2322,6 +2327,13 @@ class BalterEvo2CallCardEditor extends HTMLElement {
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
       });
       this.appendChild(this._form);
+      const credit = document.createElement("a");
+      credit.href = AUTHOR_URL;
+      credit.target = "_blank";
+      credit.rel = "noopener";
+      credit.textContent = "Balter EVO 2 call card · github.com/kleinpimmel";
+      credit.style.cssText = "display:block;margin-top:12px;font-size:12px;color:var(--secondary-text-color);text-decoration:none;opacity:.8";
+      this.appendChild(credit);
     }
     this._form.hass = this._hass;
     this._form.schema = [
