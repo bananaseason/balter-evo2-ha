@@ -314,7 +314,8 @@ async def test_a_tap_goes_live_with_sound_and_hang_up_releases_the_station(
     card = await cards()
     before = time.time()
     result = await card.start()
-    assert result["success"] and result["result"] == {"call_id": card.call_id}
+    assert result["success"] and result["result"]["call_id"] == card.call_id
+    assert set(result["result"]) == {"call_id", "talk_key"}
     first = card.states()[0] if card.states() else await card.wait_state()
     assert first["state"] == "connecting"
     # Every event names its call: the card needs no access to the start result.
@@ -865,4 +866,44 @@ async def test_a_late_call_is_told_when_the_live_view_ends(
     assert state["can_extend"] is False
     ended = await card.wait_state(state="ended", timeout=5)
     assert ended["reason"] == "max_duration"
+    assert await until(released(station), 3)
+
+
+async def test_a_talk_key_lets_another_connection_feed_the_microphone(
+    hass: HomeAssistant, setup: Any, cards: Any
+) -> None:
+    """A wall panel's browser has no microphone: its helper talks with the key."""
+    station = await setup()
+    panel, helper = await cards(), await cards()
+    result = await panel.start()
+    key = result["result"]["talk_key"]
+    assert isinstance(key, str) and len(key) >= 24
+    panel.beat()
+    await panel.wait_state(state="live")
+    await panel.talk(True)
+    await panel.wait_state(talking=True)
+
+    chunk = make_audio_chunk(0, 320)
+    data = base64.b64encode(chunk).decode()
+    for wrong in ({}, {"talk_key": "nope"}):  # no key / a wrong key: not its call
+        result = await helper.cmd(
+            "balter_evo2/call/audio", call_id=panel.call_id, data=data, **wrong
+        )
+        assert result["error"]["code"] == "not_found"
+    result = await helper.cmd(
+        "balter_evo2/call/audio", call_id=panel.call_id, data=data, talk_key=key
+    )
+    assert result["success"]
+    assert await until(lambda: station.talk_audio() == [chunk])
+    # the key feeds audio only: the call stays the panel's
+    result = await helper.cmd(
+        "balter_evo2/call/end", call_id=panel.call_id, talk_key=key
+    )
+    assert not result["success"]
+
+    await panel.end()
+    result = await helper.cmd(
+        "balter_evo2/call/audio", call_id=panel.call_id, data=data, talk_key=key
+    )
+    assert result["error"]["code"] == "not_found"  # ended: the key is worthless
     assert await until(released(station), 3)

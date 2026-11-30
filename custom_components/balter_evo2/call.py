@@ -25,7 +25,9 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hmac
 import logging
+import secrets
 import time
 import uuid
 from collections.abc import Callable
@@ -107,6 +109,10 @@ class _Call:
     audio_seq: int = 0
     heartbeat_handle: asyncio.TimerHandle | None = None
     limit_handle: asyncio.TimerHandle | None = None
+    # Lets one other connection feed this call's microphone audio (``call/audio``
+    # with ``talk_key``): a wall panel whose browser has no microphone hands its
+    # call to a helper that records on the device itself.
+    talk_key: str = field(default_factory=lambda: secrets.token_urlsafe(24))
 
     # --- camera.CallListener ---------------------------------------------------
 
@@ -469,9 +475,27 @@ class CallManager:
         await self._hass.async_add_executor_job(channel.set_talking, talking)
 
     @callback
-    def audio(self, call_id: str, owner: object, data: bytes) -> None:
-        """Queue microphone audio of a call; dropped unless the call talks."""
-        call = self._get(call_id, owner)
+    def talk_key(self, call_id: str, owner: object) -> str:
+        """Return the key that lets another connection feed the call's audio."""
+        return self._get(call_id, owner).talk_key
+
+    def audio(
+        self, call_id: str, owner: object, data: bytes, talk_key: str | None = None
+    ) -> None:
+        """Queue microphone audio of a call; dropped unless the call talks.
+
+        The owner sends it, or any connection that has the call's ``talk_key``.
+        """
+        if talk_key is None:
+            call = self._get(call_id, owner)
+        else:
+            call = self._calls.get(call_id)
+            if (
+                call is None
+                or call.ended
+                or not hmac.compare_digest(call.talk_key, talk_key)
+            ):
+                raise CallError(ERR_NOT_FOUND, "No such call (it has ended)")
         group = call.group
         if group.talker != call_id or group.talk is None:
             return
